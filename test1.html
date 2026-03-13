@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TempMail - aitooclub.store</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .domain-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .generator-box {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 10px 0;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .email-display {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 1.3em;
+            word-break: break-all;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .email-address {
+            color: #333;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        .copy-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .inbox-box {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        .inbox-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .message-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .message-card.unread {
+            border-left: 4px solid #667eea;
+            background: #f0f2ff;
+        }
+
+        .message-from {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .message-date {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .message-subject {
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+
+        .code-box {
+            background: #1e1e2f;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .code-content {
+            background: #2d2d3f;
+            color: #00ff00;
+            font-family: monospace;
+            font-size: 1.3em;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📧 TempMail</h1>
+            <div class="domain-badge">aitooclub.store</div>
+            <p style="margin-top: 15px;">আপনার নিজের ডোমেইনে অস্থায়ী ইমেইল</p>
+        </div>
+
+        <div class="content">
+            <!-- ইমেইল জেনারেটর -->
+            <div class="generator-box">
+                <button class="btn" onclick="generateEmail()">
+                    ✨ নতুন ইমেইল জেনারেট করুন
+                </button>
+
+                <div id="emailContainer" style="display: none;">
+                    <div class="email-display">
+                        <span class="email-address" id="emailAddress"></span>
+                        <button class="copy-btn" onclick="copyEmail()">
+                            কপি
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ইনবক্স -->
+            <div class="inbox-box">
+                <div class="inbox-header">
+                    <h2>📥 ইনবক্স</h2>
+                    <span id="messageCount">0 টি মেসেজ</span>
+                </div>
+
+                <div id="inboxContainer">
+                    <!-- মেসেজ এখানে আসবে -->
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            © 2024 aitooclub.store | ইমেইল ফরওয়ার্ডিং সক্রিয়
+        </div>
+    </div>
+
+    <script>
+        // কনফিগারেশন
+        const DOMAIN = 'aitooclub.store';
+        let currentEmail = localStorage.getItem('currentEmail');
+        let messages = JSON.parse(localStorage.getItem('messages')) || [];
+
+        // ডেমো মেসেজ (API কানেক্ট না হওয়া পর্যন্ত)
+        const demoMessages = [
+            {
+                id: 1,
+                from: 'Facebook <security@facebook.com>',
+                subject: 'আপনার ভেরিফিকেশন কোড',
+                body: 'আপনার ফেসবুক ভেরিফিকেশন কোড: 482193',
+                code: '482193',
+                date: new Date().toLocaleString(),
+                read: false
+            },
+            {
+                id: 2,
+                from: 'Google <no-reply@google.com>',
+                subject: 'Gmail ভেরিফিকেশন',
+                body: 'আপনার ভেরিফিকেশন কোড: 735291',
+                code: '735291',
+                date: new Date().toLocaleString(),
+                read: false
+            }
+        ];
+
+        // পেজ লোড
+        window.onload = function() {
+            if (currentEmail) {
+                document.getElementById('emailAddress').textContent = currentEmail;
+                document.getElementById('emailContainer').style.display = 'block';
+            }
+            
+            // ডেমো মেসেজ দেখান
+            if (messages.length === 0) {
+                messages = demoMessages;
+                localStorage.setItem('messages', JSON.stringify(messages));
+            }
+            displayMessages();
+        };
+
+        // ইমেইল জেনারেট
+        function generateEmail() {
+            const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            let username = '';
+            
+            for (let i = 0; i < 10; i++) {
+                username += chars[Math.floor(Math.random() * chars.length)];
+            }
+            
+            currentEmail = username + '@' + DOMAIN;
+            localStorage.setItem('currentEmail', currentEmail);
+            
+            document.getElementById('emailAddress').textContent = currentEmail;
+            document.getElementById('emailContainer').style.display = 'block';
+            
+            showToast('✅ নতুন ইমেইল তৈরি হয়েছে');
+            
+            // নতুন মেসেজ যোগ করুন (ডেমো)
+            addNewMessage();
+        }
+
+        // ইমেইল কপি
+        function copyEmail() {
+            navigator.clipboard.writeText(currentEmail).then(() => {
+                showToast('📋 ইমেইল কপি হয়েছে');
+            });
+        }
+
+        // নতুন মেসেজ যোগ (ডেমো)
+        function addNewMessage() {
+            const newMessage = {
+                id: Date.now(),
+                from: 'Instagram <verify@instagram.com>',
+                subject: 'ইনস্টাগ্রাম লগইন কোড',
+                body: 'আপনার ইনস্টাগ্রাম ভেরিফিকেশন কোড: ' + Math.floor(100000 + Math.random() * 900000),
+                code: Math.floor(100000 + Math.random() * 900000).toString(),
+                date: new Date().toLocaleString(),
+                read: false
+            };
+            
+            messages.unshift(newMessage);
+            localStorage.setItem('messages', JSON.stringify(messages));
+            displayMessages();
+        }
+
+        // মেসেজ দেখান
+        function displayMessages() {
+            const container = document.getElementById('inboxContainer');
+            document.getElementById('messageCount').textContent = messages.length + ' টি মেসেজ';
+            
+            if (messages.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">কোনো মেসেজ নেই</p>';
+                return;
+            }
+
+            let html = '';
+            messages.forEach(msg => {
+                html += `
+                    <div class="message-card ${msg.read ? '' : 'unread'}" onclick="viewMessage(${msg.id})">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span class="message-from">📧 ${msg.from}</span>
+                            <span class="message-date">${msg.date}</span>
+                        </div>
+                        <div class="message-subject">${msg.subject}</div>
+                        
+                        <div class="code-box" onclick="event.stopPropagation()">
+                            <div style="color: white; margin-bottom: 5px;">🔑 ভেরিফিকেশন কোড</div>
+                            <div class="code-content">${msg.code}</div>
+                            <button class="copy-btn" style="margin-top: 10px;" onclick="copyCode('${msg.code}')">
+                                কোড কপি করুন
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // মেসেজ দেখুন
+        function viewMessage(id) {
+            const msg = messages.find(m => m.id === id);
+            if (msg) {
+                msg.read = true;
+                localStorage.setItem('messages', JSON.stringify(messages));
+                displayMessages();
+            }
+        }
+
+        // কোড কপি
+        function copyCode(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                showToast('🔑 কোড কপি হয়েছে');
+            });
+        }
+
+        // টোস্ট দেখান
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
